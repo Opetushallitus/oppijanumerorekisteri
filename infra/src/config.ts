@@ -126,6 +126,7 @@ export const qa: Config = {
   features: {
     ...defaultConfig.features,
     vtj: false,
+    henkiloUiCasLogout: true,
     "oppijanumerorekisteri.tasks.datantuonti.export.enabled": true,
     "oppijanumerorekisteri.tasks.datantuonti.import.enabled": true,
     "oppijanumerorekisteri.tasks.testidatantuonti.import.enabled": true,
