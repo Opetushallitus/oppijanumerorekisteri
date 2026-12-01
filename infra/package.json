@@ -2,12 +2,13 @@
   "dependencies": {
     "@aws-sdk/client-iam": "^3.691.0",
     "@aws-sdk/client-sts": "^3.693.0",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "aws-cdk": "2.1149.0",
-    "aws-cdk-lib": "2.265.0",
+    "aws-cdk-lib": "2.278.0",
     "constructs": "10.8.1",
     "ts-node": "10.9.2",
     "prettier": "3.10.1",
     "typescript": "6.0.3"
-  }
+  },
+  "packageManager": "pnpm@12.21.0"
 }
