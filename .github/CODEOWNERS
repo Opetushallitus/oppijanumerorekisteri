@@ -5,6 +5,7 @@
 # These exclusions also apply to changes made by human contributors.
 package.json
 package-lock.json
+pnpm-lock.yaml
 pom.xml
 Dockerfile
 docker-compose.yml
