@@ -6,11 +6,15 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Function;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.stereotype.Component;
 
 import tools.jackson.core.type.TypeReference;
@@ -80,11 +84,9 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
         public final List<String> hetulista;
     }
 
-    @RequiredArgsConstructor
-    @Getter
-    private static class PerustietoEdellinenKotikuntaRequestBody {
-        public final List<String> hetulista;
-        public final List<String> tietoryhmat = List.of("EDELLINEN_KOTIKUNTA", "KOTIKUNTA", "TURVAKIELTO");
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private record PerustietoViikkokantaRequestBody(
+            List<String> hetulista, List<String> tietoryhmat, Long viimeisinAvain) {
     }
 
     @NoArgsConstructor
@@ -99,9 +101,10 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
     @Setter
     @Getter
     private static class PerustietoViikkokantaResponse {
-        public boolean ajanTasalla;
+        public Boolean ajanTasalla;
         public List<VtjPerustieto> perustiedot;
         public String poimintapv;
+        public Long viimeisinAvain;
     }
 
 
@@ -157,8 +160,7 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
                 "/GOV/0245437-2/VTJmutpa/VTJmutpa";
     }
 
-    private HttpExecuteResponse executeRequest(SdkHttpFullRequest request) throws IOException {
-        SdkHttpClient httpClient =  ApacheHttpClient.builder().build();
+    private HttpExecuteResponse executeRequest(SdkHttpClient httpClient, SdkHttpFullRequest request) throws IOException {
         HttpExecuteRequest executeRequest = HttpExecuteRequest.builder()
                 .request(request)
                 .contentStreamProvider(request.contentStreamProvider().orElse(null))
@@ -167,23 +169,36 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
         return executableHttpRequest.call();
     }
 
-    private InputStream executeRequestWithRetry(SdkHttpFullRequest request) throws IOException, InterruptedException {
-        for (int i = 0; i < 3; i++) {
-            HttpExecuteResponse res = executeRequest(request);
-            if (res.httpResponse().statusCode() == 429 || res.httpResponse().statusCode() == 500 || res.httpResponse().statusCode() == 502) {
-                log.warn("429 (too many requests), 500, or 502 response for {}. retrying in 15sec.", request.getUri());
-                Thread.sleep(15000);
-                continue;
-            } else if (!res.httpResponse().isSuccessful()) {
-                String errorMessage = "unsuccessful request (status " + res.httpResponse().statusCode() + ") to " + request.getUri();
-                if (res.responseBody().isPresent()) {
-                    log.error(errorMessage + ". response body was: " + new String(res.responseBody().get().readAllBytes(), StandardCharsets.UTF_8));
-                } else {
-                    log.error(errorMessage);
+    private <T> T executeRequestWithRetry(
+            SdkHttpFullRequest request, Function<InputStream, T> parseResponse, boolean logErrorBody)
+            throws IOException, InterruptedException {
+        try (SdkHttpClient httpClient = ApacheHttpClient.builder().build()) {
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                var res = executeRequest(httpClient, request);
+                try (var body = res.responseBody().orElse(null)) {
+                    if (res.httpResponse().isSuccessful()) {
+                        if (body == null) {
+                            throw new IllegalStateException("no response body found for request " + request.getUri());
+                        }
+                        return parseResponse.apply(body);
+                    }
+
+                    int code = res.httpResponse().statusCode();
+                    if (code != 429 && code != 500 && code != 502) {
+                        String error = "unsuccessful request (status " + code + ") to " + request.getUri();
+                        if (logErrorBody && body != null) {
+                            log.error("{}. response body was: {}", error, new String(body.readAllBytes(), StandardCharsets.UTF_8));
+                        } else {
+                            log.error(error);
+                        }
+                        throw new IllegalStateException(error);
+                    }
+                    log.warn("VTJ response status {} for {}, attempt {}/3", code, request.getUri(), attempt);
                 }
-                throw new RuntimeException(errorMessage);
+                if (attempt < 3) {
+                    Thread.sleep(15000);
+                }
             }
-            return res.responseBody().orElseThrow(() -> new RuntimeException("no response body found for request " + request.getUri()));
         }
         throw new MuutostietoRetryException("failed to request after 2 retries " + request.getUri());
     }
@@ -219,8 +234,7 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
     public Long fetchMuutostietoKirjausavain() throws InterruptedException, ExecutionException, IOException {
         String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         SdkHttpFullRequest request = httpRequestBuilder("/api/v1/kirjausavain/" + date, SdkHttpMethod.GET, null);
-        InputStream response = executeRequestWithRetry(request);
-        return parseAvainResponse(response).getViimeisinKirjausavain();
+        return executeRequestWithRetry(request, this::parseAvainResponse, true).getViimeisinKirjausavain();
     }
 
     @Override
@@ -228,8 +242,7 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
             throws InterruptedException, ExecutionException, IOException {
         MuutostietoRequestBody body = new MuutostietoRequestBody(avain, allHetus);
         SdkHttpFullRequest request = httpRequestBuilder("/api/v1/muutokset", SdkHttpMethod.POST, body);
-        InputStream response = executeRequestWithRetry(request);
-        return parseMuutostietoResponse(response);
+        return executeRequestWithRetry(request, this::parseMuutostietoResponse, true);
     }
 
     @Override
@@ -237,7 +250,38 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
             throws InterruptedException, ExecutionException, IOException {
         PerustietoRequestBody body = new PerustietoRequestBody(hetus);
         SdkHttpFullRequest request = httpRequestBuilder("/api/v1/perustiedot", SdkHttpMethod.POST, body);
-        InputStream response = executeRequestWithRetry(request);
-        return parsePerustietoResponse(response).perustiedot;
+        return executeRequestWithRetry(request, this::parsePerustietoResponse, true).perustiedot;
+    }
+
+    @Override
+    public List<VtjPerustieto> fetchHenkiloPerustietoViikkokannasta(List<String> hetus, List<String> tietoryhmat)
+            throws InterruptedException, IOException {
+        if (hetus.isEmpty() || hetus.size() > 1000 || tietoryhmat.isEmpty()) {
+            throw new IllegalArgumentException("Expected 1 to 1000 henkilötunnukset and at least one tietoryhmä");
+        }
+
+        var perustiedot = new ArrayList<VtjPerustieto>();
+        Long viimeisinAvain = null;
+        String poimintapv = null;
+        while (true) {
+            var body = new PerustietoViikkokantaRequestBody(hetus, tietoryhmat, viimeisinAvain);
+            var request = httpRequestBuilder("/api/v1/perustiedot-vko", SdkHttpMethod.POST, body);
+            var page = executeRequestWithRetry(request, this::parsePerustietoViikkokantaResponse, false);
+            if (page == null || page.perustiedot == null || page.ajanTasalla == null) {
+                throw new IllegalStateException("Incomplete VTJ viikkokanta response");
+            }
+            if (viimeisinAvain != null && !Objects.equals(poimintapv, page.poimintapv)) {
+                throw new IllegalStateException("VTJ viikkokanta snapshot changed during pagination");
+            }
+            perustiedot.addAll(page.perustiedot);
+            if (page.ajanTasalla) {
+                return perustiedot;
+            }
+            if (page.viimeisinAvain == null || (viimeisinAvain != null && page.viimeisinAvain <= viimeisinAvain)) {
+                throw new IllegalStateException("VTJ viikkokanta pagination did not advance");
+            }
+            viimeisinAvain = page.viimeisinAvain;
+            poimintapv = page.poimintapv;
+        }
     }
 }
