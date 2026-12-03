@@ -13,6 +13,7 @@ import fi.vm.sade.oppijanumerorekisteri.services.KoodistoService;
 import fi.vm.sade.oppijanumerorekisteri.utils.VtjYhteystiedotRyhma;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -117,16 +118,29 @@ public class PerustietoMapper extends TietoryhmaMapper {
             switch (getStringValue(tietoryhma, "tietoryhma")) {
                 case "KOTIKUNTA":
                 case "EDELLINEN_KOTIKUNTA":
-                    changes.updates().add(new KotikuntaHistoria(
-                            henkilo.getId(),
-                            getStringValue(tietoryhma, KOTIKUNTA_KUNTAKOODI),
-                            getDateValue(tietoryhma, KOTIKUNTA_KUNTAANMUUTTOPV),
-                            getDateValue(tietoryhma, KOTIKUNTA_KUNNASTAPOISMUUTTOPV)
-                    ));
+                    changes.updates().add(mapKotikuntaHistoria(henkilo.getId(), tietoryhma));
                     break;
             }
         }
         return changes;
     }
 
+    public static KotikuntaHistoria mapKotikuntaHistoria(Long henkiloId, JsonNode tietoryhma) {
+        return new KotikuntaHistoria(
+                henkiloId,
+                getStringValue(tietoryhma, KOTIKUNTA_KUNTAKOODI),
+                mapKotikuntaDate(tietoryhma.get(KOTIKUNTA_KUNTAANMUUTTOPV)),
+                mapKotikuntaDate(tietoryhma.get(KOTIKUNTA_KUNNASTAPOISMUUTTOPV))
+        );
+    }
+
+    private static LocalDate mapKotikuntaDate(JsonNode date) {
+        if (date == null || date.isNull() || "EI_TIEDOSSA".equals(getStringValue(date, "tarkkuus"))) {
+            return null;
+        }
+        if (getStringValue(date, "arvo") == null) {
+            throw new IllegalArgumentException("Missing VTJ kotikunta date value");
+        }
+        return parseDate(date);
+    }
 }
