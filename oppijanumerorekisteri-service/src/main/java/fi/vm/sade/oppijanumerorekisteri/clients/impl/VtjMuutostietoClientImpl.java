@@ -48,6 +48,8 @@ import software.amazon.awssdk.services.sts.model.AssumeRoleRequest;
 @Component
 @Slf4j
 public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
+    private static final int MAX_VIIKKOKANTA_PAGES = 1000;
+
     private final OppijanumerorekisteriProperties properties;
     private final ObjectMapper objectMapper;
     private final StsAssumeRoleCredentialsProvider credentialsProvider;
@@ -263,7 +265,7 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
         var perustiedot = new ArrayList<VtjPerustieto>();
         Long viimeisinAvain = null;
         String poimintapv = null;
-        while (true) {
+        for (int pageNumber = 1; pageNumber <= MAX_VIIKKOKANTA_PAGES; pageNumber++) {
             var body = new PerustietoViikkokantaRequestBody(hetus, tietoryhmat, viimeisinAvain);
             var request = httpRequestBuilder("/api/v1/perustiedot-vko", SdkHttpMethod.POST, body);
             var page = executeRequestWithRetry(request, this::parsePerustietoViikkokantaResponse, false);
@@ -283,5 +285,6 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
             viimeisinAvain = page.viimeisinAvain;
             poimintapv = page.poimintapv;
         }
+        throw new IllegalStateException("VTJ viikkokanta pagination exceeded " + MAX_VIIKKOKANTA_PAGES + " pages");
     }
 }
