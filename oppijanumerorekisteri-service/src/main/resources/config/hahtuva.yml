@@ -9,6 +9,8 @@ oppijanumerorekisteri.vtj-muutosrajapinta.perustieto-enabled: false
 oppijanumerorekisteri.vtj-muutosrajapinta.base-url: https://proxy.dev.palveluvayla.opintopolku.fi
 oppijanumerorekisteri.vtj-muutosrajapinta.palveluvayla-env: FI-DEV
 
+oppijanumerorekisteri.tasks.kotikuntahistoria-mass-update.enabled: false
+
 oppijanumerorekisteri.vtjkysely.enabled: false
 oppijanumerorekisteri.vtjkysely.address: http://alb.hahtuvaopintopolku.fi/vtj-test-ws/ws/
 oppijanumerorekisteri.vtjkysely.keystoreUri: /root/oph-environment/authentication/vtj-service/keystore.p12
