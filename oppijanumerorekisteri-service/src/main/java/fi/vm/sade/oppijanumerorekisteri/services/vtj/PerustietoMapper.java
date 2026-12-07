@@ -125,7 +125,7 @@ public class PerustietoMapper extends TietoryhmaMapper {
         return changes;
     }
 
-    public static KotikuntaHistoria mapKotikuntaHistoria(Long henkiloId, JsonNode tietoryhma) {
+    private static KotikuntaHistoria mapKotikuntaHistoria(Long henkiloId, JsonNode tietoryhma) {
         return new KotikuntaHistoria(
                 henkiloId,
                 getStringValue(tietoryhma, KOTIKUNTA_KUNTAKOODI),
