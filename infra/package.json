@@ -7,8 +7,8 @@
     "aws-cdk-lib": "2.278.0",
     "constructs": "10.8.1",
     "ts-node": "10.9.2",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typescript": "6.0.3"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.26.0"
 }
