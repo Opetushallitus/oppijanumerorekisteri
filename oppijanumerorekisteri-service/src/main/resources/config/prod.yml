@@ -10,8 +10,6 @@ oppijanumerorekisteri.vtj-muutosrajapinta.base-url: https://proxy.prod.palveluva
 oppijanumerorekisteri.vtj-muutosrajapinta.palveluvayla-env: FI
 
 
-oppijanumerorekisteri.tasks.kotikuntahistoria-mass-update.enabled: true
-
 
 oppijanumerorekisteri.vtjkysely.enabled: true
 oppijanumerorekisteri.vtjkysely.address: https://vtjkysely.2016.vrk.fi/sosowebsite/soso.asmx
