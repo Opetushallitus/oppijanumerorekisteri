@@ -268,8 +268,8 @@ importers:
         specifier: 7.37.5
         version: 7.37.5(eslint@9.39.5(supports-color@11.0.0))
       fork-ts-checker-webpack-plugin:
-        specifier: 9.2.3
-        version: 9.2.3(typescript@6.0.3)(webpack@5.113.0)
+        specifier: 9.2.4
+        version: 9.2.4(typescript@6.0.3)(webpack@5.113.0)
       html-webpack-plugin:
         specifier: 5.6.8
         version: 5.6.8(webpack@5.113.0)
@@ -1684,8 +1684,8 @@ packages:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
     engines: {node: '>= 0.4'}
 
-  fork-ts-checker-webpack-plugin@9.2.3:
-    resolution: {integrity: sha512-MPG77ZesIa1w/Y4860V8zNYWKafNp6zygsa8JlBL1t/pLKSwSWYOi03Ltn9erPL6A+bSjVRijEnQL3lIFFvucA==}
+  fork-ts-checker-webpack-plugin@9.2.4:
+    resolution: {integrity: sha512-bhq4V95gba9DHj+3MFjBz9FB/Ifv2ATugVz0UH69rbEMXOspO521leyuA7lUNNaCv6ZIaZJBX7kKywiLKsFutw==}
     engines: {node: '>=14.21.3'}
     peerDependencies:
       typescript: '>3.6.0'
@@ -5035,7 +5035,7 @@ snapshots:
     dependencies:
       is-callable: 1.2.7
 
-  fork-ts-checker-webpack-plugin@9.2.3(typescript@6.0.3)(webpack@5.113.0):
+  fork-ts-checker-webpack-plugin@9.2.4(typescript@6.0.3)(webpack@5.113.0):
     dependencies:
       '@babel/code-frame': 7.29.17
       chalk: 4.1.2
