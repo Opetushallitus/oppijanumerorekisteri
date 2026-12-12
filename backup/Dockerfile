@@ -1,4 +1,4 @@
-FROM amazonlinux:2027@sha256:11ff1685c3cd7b2376d724ead5df63a38b82f8af463ad5a85b4c202e7ab1a00a
+FROM amazonlinux:2027@sha256:7ae77813e887b1fabf2cb489d76b5d8f1c1f38a28bb2e8097aea39fd821c6cf4
 
 RUN yum update && yum install -y postgresql16 awscli jq
 
