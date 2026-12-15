@@ -8,7 +8,7 @@
   },
   "devDependencies": {
     "quicktype": "26.0.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "6.0.3"
   },
   "packageManager": "pnpm@12.29.0"
