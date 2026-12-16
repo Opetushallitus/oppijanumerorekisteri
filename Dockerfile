@@ -4,7 +4,7 @@ WORKDIR /app
 COPY . .
 RUN mvn --batch-mode clean package -s codebuild-mvn-settings.xml -DskipTests
 
-FROM amazoncorretto:21.0.13@sha256:3fccf113e37b732aac4f3e9b150eee18619c306da3204114edfa0e663e3a2fa1
+FROM amazoncorretto:21.0.13@sha256:779732beb6847388655ae5f644b834fbd1cd458c1a0b2dfa83a1ad38312819d8
 WORKDIR /app
 
 COPY --from=build /app/oppijanumerorekisteri-service/target/oppijanumerorekisteri-service-*SNAPSHOT.jar oppijanumerorekisteri.jar
