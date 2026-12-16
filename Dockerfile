@@ -1,10 +1,10 @@
-FROM maven:3.10.2-amazoncorretto-21@sha256:e39b63aa31f804ee9e050b94eaef9cff763b13f7cfb0764e90519138af83749f AS build
+FROM maven:3.10.2-amazoncorretto-21@sha256:11d4de2b739e31cae146ac829506f4b9cc38f9fac8ff8d6c98bf2dc9eee22a1e AS build
 WORKDIR /app
 
 COPY . .
 RUN mvn --batch-mode clean package -s codebuild-mvn-settings.xml -DskipTests
 
-FROM amazoncorretto:21.0.13@sha256:c846698de3d37ba3d6652d469bc3bcef46d9ce84148dcdea574a07c5ff3baf17
+FROM amazoncorretto:21.0.13@sha256:779732beb6847388655ae5f644b834fbd1cd458c1a0b2dfa83a1ad38312819d8
 WORKDIR /app
 
 COPY --from=build /app/oppijanumerorekisteri-service/target/oppijanumerorekisteri-service-*SNAPSHOT.jar oppijanumerorekisteri.jar

@@ -16,6 +16,4 @@ public interface VtjMuutostietoClient {
     List<VtjPerustieto> fetchHenkiloPerustieto(List<String> hetus)
             throws InterruptedException, ExecutionException, IOException;
 
-    List<VtjPerustieto> fetchHenkiloPerustietoViikkokannasta(List<String> hetus, List<String> tietoryhmat)
-            throws InterruptedException, IOException;
 }
