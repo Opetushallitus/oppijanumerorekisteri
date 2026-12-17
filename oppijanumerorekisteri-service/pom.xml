@@ -89,7 +89,16 @@
                     <artifactId>velocity</artifactId>
                     <groupId>velocity</groupId>
                 </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk18on</artifactId>
+                </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>1.85</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.ws</groupId>
