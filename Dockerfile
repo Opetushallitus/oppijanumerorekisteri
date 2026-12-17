@@ -1,4 +1,4 @@
-FROM maven:3.10.2-amazoncorretto-21@sha256:11d4de2b739e31cae146ac829506f4b9cc38f9fac8ff8d6c98bf2dc9eee22a1e AS build
+FROM maven:3.10.3-amazoncorretto-21@sha256:aa30db02e803c5b4f999a3eff806a5f1a9daffef0a67ba4a5bc617ad52ba205c AS build
 WORKDIR /app
 
 COPY . .
