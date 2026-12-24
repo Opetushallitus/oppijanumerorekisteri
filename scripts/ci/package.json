@@ -2,7 +2,7 @@
   "name": "oppijanumerorekisteri-ci",
   "type": "module",
   "devDependencies": {
-    "@types/node": "24.19.5"
+    "@types/node": "26.6.12"
   },
   "packageManager": "pnpm@12.29.0"
 }
