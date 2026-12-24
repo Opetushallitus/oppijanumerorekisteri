@@ -25,7 +25,7 @@
         "@types/node": "24.19.5",
         "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
-        "browserslist": "4.29.6",
+        "browserslist": "4.30.0",
         "concurrently": "10.1.0",
         "css-loader": "7.1.5",
         "eslint": "9.39.5",
