@@ -44,7 +44,7 @@
         "typescript-eslint": "8.75.0",
         "webpack": "5.114.2",
         "webpack-cli": "7.3.3",
-        "webpack-dev-server": "6.0.0"
+        "webpack-dev-server": "6.4.1"
     },
     "scripts": {
         "start": "NODE_ENV=development webpack serve --mode development",
