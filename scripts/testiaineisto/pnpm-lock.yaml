@@ -186,8 +186,8 @@ importers:
   .:
     devDependencies:
       quicktype:
-        specifier: 26.0.0
-        version: 26.0.0
+        specifier: 26.1.0
+        version: 26.1.0
       tsx:
         specifier: 4.23.16
         version: 4.23.16
@@ -591,20 +591,20 @@ packages:
     resolution: {integrity: sha512-cdGef/drWFoydD1JsMzuFf8100nZl+GT+yacc2bEced5f9Rjk4z+WtFUTBu9PhOi9j/jfmBPu0mMEY4wIdAF8A==}
     engines: {node: '>= 0.6.0'}
 
-  quicktype-core@26.0.0:
-    resolution: {integrity: sha512-tLSe2RkSj7c7ocTc+QMuQDGgEetGhZvKXLv1vNwpAQX2x8oOGYU9KSgJdIP9Qvy5hm47S2k3ZAX1LQAdS75JaA==}
+  quicktype-core@26.1.0:
+    resolution: {integrity: sha512-eTcwNgckrAwMMJj2yv/IdyeIq+wy9pULZpsXvN9YvTc+lwWd+oDzLBr8tJ+kW3NhwL6aZRh9LkVHa1MwY3JFLg==}
     engines: {node: '>=20.0.0'}
 
-  quicktype-graphql-input@26.0.0:
-    resolution: {integrity: sha512-bI129FVf6LLrG+6rh0gB9905oqNN0oGuZYIS0gV3V3C4JEdaR2qavdM/r925pUISwM3frrYE4McSDsuAzrHRTw==}
+  quicktype-graphql-input@26.1.0:
+    resolution: {integrity: sha512-LG1D6MxbT9Fr4bgFZzHxDYcD3T36y8fDkLk1SBeasU8y2WJLe+RT7JaasJBlGxmwZgKpxWexOcm+olx7bEO8NA==}
     engines: {node: '>=20.0.0'}
 
-  quicktype-typescript-input@26.0.0:
-    resolution: {integrity: sha512-8Fo23bQ2yON2VdjIgPvzLx0nqaqjgUb/xIBcYjd0D4U5cWJ7oABLeNRH0krcSrFp9ez5qDPHB2xbkSLXNFaW9w==}
+  quicktype-typescript-input@26.1.0:
+    resolution: {integrity: sha512-FLPfD+0NhjjdxNtA8aRFEULNpD1fbPDmQYdu3AEYRVnagE4yy/i2giH1/Ilag11ely0lL98R7zsaf9HPQROHBA==}
     engines: {node: '>=20.0.0'}
 
-  quicktype@26.0.0:
-    resolution: {integrity: sha512-6sGRYEe3402KFTVKhqnsE6Z6Jdi5jryc/6cg+A8kx3dvIy01Ex35OcuuuZUZDbvzFw+1fkseCpLpbGhDS3uLJA==}
+  quicktype@26.1.0:
+    resolution: {integrity: sha512-QQO/K/aJ/T6oeFaaTfNcgHKYviePswQp+Fpx06C8lA428eGCk00jm4hQEGKRIfBTUOUwjVCd3IlX+5Ph9t3nfg==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -1060,7 +1060,7 @@ snapshots:
 
   process@0.11.10: {}
 
-  quicktype-core@26.0.0:
+  quicktype-core@26.1.0:
     dependencies:
       '@glideapps/ts-necessities': 2.2.3
       '@types/readable-stream': 4.0.10
@@ -1076,22 +1076,22 @@ snapshots:
       wordwrap: 1.0.0
       yaml: 2.9.1
 
-  quicktype-graphql-input@26.0.0:
+  quicktype-graphql-input@26.1.0:
     dependencies:
       collection-utils: 1.0.1
       graphql: 16.15.0
-      quicktype-core: 26.0.0
+      quicktype-core: 26.1.0
 
-  quicktype-typescript-input@26.0.0:
+  quicktype-typescript-input@26.1.0:
     dependencies:
-      quicktype-core: 26.0.0
+      quicktype-core: 26.1.0
       typescript: 5.9.3
       typescript-json-schema: 0.67.4
     transitivePeerDependencies:
       - '@swc/core'
       - '@swc/wasm'
 
-  quicktype@26.0.0:
+  quicktype@26.1.0:
     dependencies:
       '@glideapps/ts-necessities': 2.4.0
       '@types/readable-stream': 4.0.10
@@ -1102,9 +1102,9 @@ snapshots:
       graphql: 16.15.0
       lodash: 4.18.1
       moment: 2.31.0
-      quicktype-core: 26.0.0
-      quicktype-graphql-input: 26.0.0
-      quicktype-typescript-input: 26.0.0
+      quicktype-core: 26.1.0
+      quicktype-graphql-input: 26.1.0
+      quicktype-typescript-input: 26.1.0
       readable-stream: 4.8.0
       stream-json: 3.5.0
       string-to-stream: 3.0.1
