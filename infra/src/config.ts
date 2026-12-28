@@ -152,6 +152,7 @@ export const prod: Config = {
   apiCapacity: { min: 2, max: 8 },
   features: {
     ...defaultConfig.features,
+    henkiloUiCasLogout: true,
     "oppijanumerorekisteri.tasks.datantuonti.export.enabled": true,
   },
   lampiExport: {
