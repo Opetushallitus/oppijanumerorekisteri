@@ -10,6 +10,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Function;
 
 import org.springframework.stereotype.Component;
 
@@ -80,13 +81,6 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
         public final List<String> hetulista;
     }
 
-    @RequiredArgsConstructor
-    @Getter
-    private static class PerustietoEdellinenKotikuntaRequestBody {
-        public final List<String> hetulista;
-        public final List<String> tietoryhmat = List.of("EDELLINEN_KOTIKUNTA", "KOTIKUNTA", "TURVAKIELTO");
-    }
-
     @NoArgsConstructor
     @Setter
     @Getter
@@ -94,16 +88,6 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
         public boolean ajanTasalla;
         public List<VtjPerustieto> perustiedot;
     }
-
-    @NoArgsConstructor
-    @Setter
-    @Getter
-    private static class PerustietoViikkokantaResponse {
-        public boolean ajanTasalla;
-        public List<VtjPerustieto> perustiedot;
-        public String poimintapv;
-    }
-
 
     AvainResponse parseAvainResponse(InputStream content) {
         try {
@@ -132,15 +116,6 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
         }
     }
 
-    PerustietoViikkokantaResponse parsePerustietoViikkokantaResponse(InputStream content) {
-        try {
-            return objectMapper.readValue(content, new TypeReference<PerustietoViikkokantaResponse>() {
-            });
-        } catch (Exception ioe) {
-            throw new CompletionException(ioe);
-        }
-    }
-
     private final String getBasicAuthentication() {
         String creds = properties.getVtjMuutosrajapinta().getUsername() + ":" + properties.getVtjMuutosrajapinta().getPassword();
         return "Basic " + Base64.getEncoder().encodeToString(creds.getBytes());
@@ -157,8 +132,7 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
                 "/GOV/0245437-2/VTJmutpa/VTJmutpa";
     }
 
-    private HttpExecuteResponse executeRequest(SdkHttpFullRequest request) throws IOException {
-        SdkHttpClient httpClient =  ApacheHttpClient.builder().build();
+    private HttpExecuteResponse executeRequest(SdkHttpClient httpClient, SdkHttpFullRequest request) throws IOException {
         HttpExecuteRequest executeRequest = HttpExecuteRequest.builder()
                 .request(request)
                 .contentStreamProvider(request.contentStreamProvider().orElse(null))
@@ -167,23 +141,36 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
         return executableHttpRequest.call();
     }
 
-    private InputStream executeRequestWithRetry(SdkHttpFullRequest request) throws IOException, InterruptedException {
-        for (int i = 0; i < 3; i++) {
-            HttpExecuteResponse res = executeRequest(request);
-            if (res.httpResponse().statusCode() == 429 || res.httpResponse().statusCode() == 500 || res.httpResponse().statusCode() == 502) {
-                log.warn("429 (too many requests), 500, or 502 response for {}. retrying in 15sec.", request.getUri());
-                Thread.sleep(15000);
-                continue;
-            } else if (!res.httpResponse().isSuccessful()) {
-                String errorMessage = "unsuccessful request (status " + res.httpResponse().statusCode() + ") to " + request.getUri();
-                if (res.responseBody().isPresent()) {
-                    log.error(errorMessage + ". response body was: " + new String(res.responseBody().get().readAllBytes(), StandardCharsets.UTF_8));
-                } else {
-                    log.error(errorMessage);
+    private <T> T executeRequestWithRetry(
+            SdkHttpFullRequest request, Function<InputStream, T> parseResponse)
+            throws IOException, InterruptedException {
+        try (SdkHttpClient httpClient = ApacheHttpClient.builder().build()) {
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                var res = executeRequest(httpClient, request);
+                try (var body = res.responseBody().orElse(null)) {
+                    if (res.httpResponse().isSuccessful()) {
+                        if (body == null) {
+                            throw new IllegalStateException("no response body found for request " + request.getUri());
+                        }
+                        return parseResponse.apply(body);
+                    }
+
+                    int code = res.httpResponse().statusCode();
+                    if (code != 429 && code != 500 && code != 502) {
+                        String error = "unsuccessful request (status " + code + ") to " + request.getUri();
+                        if (body != null) {
+                            log.error("{}. response body was: {}", error, new String(body.readAllBytes(), StandardCharsets.UTF_8));
+                        } else {
+                            log.error(error);
+                        }
+                        throw new IllegalStateException(error);
+                    }
+                    log.warn("VTJ response status {} for {}, attempt {}/3", code, request.getUri(), attempt);
                 }
-                throw new RuntimeException(errorMessage);
+                if (attempt < 3) {
+                    Thread.sleep(15000);
+                }
             }
-            return res.responseBody().orElseThrow(() -> new RuntimeException("no response body found for request " + request.getUri()));
         }
         throw new MuutostietoRetryException("failed to request after 2 retries " + request.getUri());
     }
@@ -219,8 +206,7 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
     public Long fetchMuutostietoKirjausavain() throws InterruptedException, ExecutionException, IOException {
         String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         SdkHttpFullRequest request = httpRequestBuilder("/api/v1/kirjausavain/" + date, SdkHttpMethod.GET, null);
-        InputStream response = executeRequestWithRetry(request);
-        return parseAvainResponse(response).getViimeisinKirjausavain();
+        return executeRequestWithRetry(request, this::parseAvainResponse).getViimeisinKirjausavain();
     }
 
     @Override
@@ -228,8 +214,7 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
             throws InterruptedException, ExecutionException, IOException {
         MuutostietoRequestBody body = new MuutostietoRequestBody(avain, allHetus);
         SdkHttpFullRequest request = httpRequestBuilder("/api/v1/muutokset", SdkHttpMethod.POST, body);
-        InputStream response = executeRequestWithRetry(request);
-        return parseMuutostietoResponse(response);
+        return executeRequestWithRetry(request, this::parseMuutostietoResponse);
     }
 
     @Override
@@ -237,7 +222,6 @@ public class VtjMuutostietoClientImpl implements VtjMuutostietoClient {
             throws InterruptedException, ExecutionException, IOException {
         PerustietoRequestBody body = new PerustietoRequestBody(hetus);
         SdkHttpFullRequest request = httpRequestBuilder("/api/v1/perustiedot", SdkHttpMethod.POST, body);
-        InputStream response = executeRequestWithRetry(request);
-        return parsePerustietoResponse(response).perustiedot;
+        return executeRequestWithRetry(request, this::parsePerustietoResponse).perustiedot;
     }
 }

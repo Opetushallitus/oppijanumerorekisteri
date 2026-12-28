@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import ForkTsCheckerWebpackPlugin from 'fork-ts-checker-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import webpack from 'webpack';
+import MinimizerPlugin from 'minimizer-webpack-plugin';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +19,15 @@ export default function () {
         stats: 'errors-warnings',
         bail: isEnvProduction,
         devtool: isEnvProduction ? false : 'eval-source-map',
+        optimization: {
+            minimizer: [
+                new MinimizerPlugin({
+                    test: /\.[cm]?js$/i,
+                    minify: MinimizerPlugin.terserMinify,
+                    minimizerOptions: { compress: { passes: 2 } },
+                }),
+            ],
+        },
         devServer: {
             allowedHosts: ['localhost'],
             static: {

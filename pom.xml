@@ -37,7 +37,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>21</maven.compiler.release>
 
-        <aws.java.sdk.version>2.59.12</aws.java.sdk.version>
+        <aws.java.sdk.version>2.60.4</aws.java.sdk.version>
     </properties>
 
     <dependencyManagement>
@@ -45,7 +45,7 @@
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-                <version>3.2.1</version>
+                <version>3.3.0</version>
             </dependency>
             <dependency>
                 <groupId>dev.akkinoc.spring.boot</groupId>
@@ -55,7 +55,7 @@
             <dependency>
                 <groupId>org.apache.lucene</groupId>
                 <artifactId>lucene-suggest</artifactId>
-                <version>10.6.0</version>
+                <version>10.6.1</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
@@ -70,7 +70,7 @@
             <dependency>
                 <groupId>com.github.kagkarlsson</groupId>
                 <artifactId>db-scheduler-spring-boot-4-starter</artifactId>
-                <version>17.2.0</version>
+                <version>17.3.0</version>
             </dependency>
             <dependency>
                 <groupId>org.projectlombok</groupId>
@@ -135,7 +135,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>3.7.0</version>
                 <configuration>
                         <argLine>
                             @{argLine}
