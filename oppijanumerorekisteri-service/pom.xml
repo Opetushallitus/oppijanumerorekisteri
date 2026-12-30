@@ -204,7 +204,7 @@
         <dependency>
             <groupId>software.amazon.awssdk.crt</groupId>
             <artifactId>aws-crt</artifactId>
-            <version>0.50.3</version>
+            <version>0.50.4</version>
         </dependency>
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
