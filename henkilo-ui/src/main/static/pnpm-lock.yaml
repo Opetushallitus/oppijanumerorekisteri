@@ -274,8 +274,8 @@ importers:
         specifier: 5.6.8
         version: 5.6.8(webpack@5.114.4)
       minimizer-webpack-plugin:
-        specifier: 5.16.2
-        version: 5.16.2(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(webpack@5.114.4)
+        specifier: 5.16.3
+        version: 5.16.3(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(webpack@5.114.4)
       prettier:
         specifier: 3.10.3
         version: 3.10.3
@@ -2309,8 +2309,8 @@ packages:
     resolution: {integrity: sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==}
     engines: {node: '>=16 || 14 >=14.17'}
 
-  minimizer-webpack-plugin@5.16.2:
-    resolution: {integrity: sha512-qmfj7mgZ5d70MBx5pzX9kFuOo2CKJl5Vsg+deZsVWtnAhNcxCEjhfVIDJlyNotDOcxFVdgaHjhAvjDG1/TuHSQ==}
+  minimizer-webpack-plugin@5.16.3:
+    resolution: {integrity: sha512-zNLr2mFgEdxh82a73iYXiTWcEPAJwUwDxcwVIjOchnVeqmD+MGaLTrdNfVAZp3+I5j0GGFMV0kGcZ5T5W3kk8A==}
     engines: {node: '>= 10.13.0'}
     peerDependencies:
       '@minify-html/node': '*'
@@ -5810,7 +5810,7 @@ snapshots:
     dependencies:
       brace-expansion: 2.1.8
 
-  minimizer-webpack-plugin@5.16.2(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(webpack@5.114.4):
+  minimizer-webpack-plugin@5.16.3(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(webpack@5.114.4):
     dependencies:
       jest-worker: 27.5.1
       schema-utils: 4.8.7(webpack@5.114.4)
@@ -6854,7 +6854,7 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.12
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.16.2(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(webpack@5.114.4)
+      minimizer-webpack-plugin: 5.16.3(clean-css@5.3.3)(html-minifier-terser@6.1.0)(postcss@8.5.35)(webpack@5.114.4)
       schema-utils: 4.8.7(webpack@5.114.4)
       tapable: 2.3.6
       watchpack: 2.6.4
